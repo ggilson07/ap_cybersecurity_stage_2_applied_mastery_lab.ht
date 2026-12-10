@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Cybersecurity • Stage 2: Applied Mastery &amp; Exam Readiness Lab</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- jsPDF for reliable client-side PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              900: '#102845',
+              800: '#17375E',
+              700: '#1E4676',
+            },
+            teal: {
+              700: '#184E61',
+              600: '#21667E',
+              500: '#2A809E',
+            },
+            ice: {
+              50: '#F5F9FA',
+              100: '#EBF3F5',
+              200: '#D6E7EC',
+              300: '#B8D4DD',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F2F5F8;
+      color: #1E293B;
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .ref-table th {
+      background-color: #17375E;
+      color: #FFFFFF;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #17375E;
+      font-size: 0.825rem;
+    }
+    .ref-table td {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #CBD5E1;
+      vertical-align: top;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .ref-table tr:nth-child(even) td {
+      background-color: #F8FAFC;
+    }
+    .ref-table tr:nth-child(odd) td {
+      background-color: #FFFFFF;
+    }
+    .lab-box {
+      background-color: #EBF3F5;
+      border: 1.5px solid #21667E;
+      border-left-width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #EBF3F5;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+    .red-flag-token {
+      cursor: pointer;
+      border-bottom: 2px dashed #21667E;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+    }
+    .red-flag-token:hover {
+      background-color: #FEF3C7;
+      border-bottom-color: #D97706;
+    }
+    .red-flag-token.flagged {
+      background-color: #FEE2E2;
+      border: 1px solid #DC2626;
+      color: #991B1B;
+      font-weight: 600;
+    }
+    .bp-node {
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .bp-node:hover circle {
+      stroke: #D97706;
+      stroke-width: 3;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Command Bar: Live Score, Autosave, PDF Download, AI Coach, Reset -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg border-b border-teal-600/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Stage Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-teal-600 flex items-center justify-center font-extrabold text-xs tracking-wider shadow-inner">
+          STG 2
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">AP Cybersecurity • Post-Guide Transfer Lab</div>
+          <div class="text-sm font-bold leading-tight">Stage 2: Applied Mastery &amp; Exam Readiness Lab</div>
+        </div>
+      </div>
+
+      <!-- Live Score & Completion Meter -->
+      <div class="flex items-center gap-4 bg-navy-800/90 px-3.5 py-1.5 rounded-xl border border-slate-700">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-300">Lab Score</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="live-score-display" class="text-base font-extrabold text-emerald-400">0 / 48 pts</span>
+            <span id="live-percent-display" class="text-xs text-slate-300">(0%)</span>
+          </div>
+        </div>
+        <div class="h-7 w-px bg-slate-700"></div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-300">Tasks Completed</div>
+          <div id="live-tasks-display" class="text-sm font-bold text-white">0 / 16</div>
+        </div>
+        <div class="hidden md:block w-24 bg-slate-700 h-2 rounded-full overflow-hidden">
+          <div id="live-progress-bar" class="bg-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="autosave-badge" class="inline-flex items-center gap-1.5 text-xs bg-slate-800 text-emerald-300 px-2.5 py-1.5 rounded-lg border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="autosave-text">Autosave Ready</span>
+        </span>
+
+        <button id="btn-download-pdf" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          <span>Download PDF Report</span>
+        </button>
+
+        <button id="btn-toggle-coach" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-navy-900 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+          <span>AI Study Coach</span>
+        </button>
+
+        <button id="btn-reset-modal" type="button" title="Reset All Lab Progress" class="p-2 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-300 hover:text-rose-200 border border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Unit Quick-Jump Subnav -->
+    <nav class="bg-navy-800 border-t border-slate-700/80 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 py-2 text-xs font-medium whitespace-nowrap">
+        <span class="text-slate-400 uppercase tracking-wider mr-1">Pages:</span>
+        <button type="button" data-page-target="1" class="nav-page-btn px-3 py-1.5 rounded-lg bg-navy-900/70 hover:bg-teal-600 text-ice-100 transition inline-flex items-center gap-1.5">
+          <span>Page 1: Module 1</span>
+          <span id="nav-badge-1" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">0/15</span>
+        </button>
+        <button type="button" data-page-target="2" class="nav-page-btn px-3 py-1.5 rounded-lg bg-navy-900/70 hover:bg-teal-600 text-ice-100 transition inline-flex items-center gap-1.5">
+          <span>Page 2: Module 2</span>
+          <span id="nav-badge-2" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">0/15</span>
+        </button>
+        <button type="button" data-page-target="3" class="nav-page-btn px-3 py-1.5 rounded-lg bg-navy-900/70 hover:bg-teal-600 text-ice-100 transition inline-flex items-center gap-1.5">
+          <span>Page 3: Module 3</span>
+          <span id="nav-badge-3" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">0/9</span>
+        </button>
+        <button type="button" data-page-target="4" class="nav-page-btn px-3 py-1.5 rounded-lg bg-navy-900/70 hover:bg-teal-600 text-ice-100 transition inline-flex items-center gap-1.5">
+          <span>Page 4: Module 4</span>
+          <span id="nav-badge-4" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">0/9</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Lab Container -->
+  <main id="lab-main-container" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- Header Banner + Student Info -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-navy-800 text-white px-6 sm:px-8 py-6 border-b-4 border-teal-600">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-widest bg-amber-400 text-navy-900 px-2.5 py-0.5 rounded">Stage 2 • Knowledge Transfer</span>
+          <span class="text-xs font-bold uppercase tracking-widest text-ice-300">AP Cybersecurity • Semester 1 Final Exam Prep</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Applied Mastery &amp; Exam Readiness Lab</h1>
+        <p class="mt-2.5 text-sm text-ice-100 leading-relaxed bg-navy-900/60 p-3.5 rounded-xl border border-teal-600/40">
+          <strong class="text-white">How Stage 2 Works:</strong> Now that you have completed your `.docx` study guide, test your ability to apply Units <strong>1.1–1.5, 2.1, 2.2–2.4, and 3.1</strong> to <strong>brand-new, unfamiliar scenarios</strong>—including vendor phishing forensics, bank risk triage, a robotics facility blueprint investigation, and live CLI/packet capture diagnostics.
+        </p>
+      </div>
+
+      <!-- Student Identification Inputs -->
+      <div class="bg-ice-50 px-6 sm:px-8 py-5 border-b border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-800">Student Identification (Included on Exported PDF Report)</span>
+          <span class="text-xs text-slate-500">All inputs autosave automatically</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="student-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+            <input id="student-name" type="text" placeholder="Enter your full name" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div>
+            <label for="student-period" class="block text-xs font-semibold text-slate-700 mb-1">Class Period</label>
+            <input id="student-period" type="text" placeholder="e.g., Period 4" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div>
+            <label for="student-date" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input id="student-date" type="date" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 sm:px-8 py-3.5 bg-white text-xs sm:text-sm text-slate-600 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-800 font-bold">?</span>
+          <span>Stuck on a fresh scenario? Open the <strong>AI Study Coach</strong> in the top bar for Socratic hints—it guides your reasoning without giving away answers.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prominent 4-Module Page Stepper Bar -->
+    <section aria-label="Module Page Navigation" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-navy-800">Module Pages (1 of 4 Active)</span>
+        <span id="active-page-indicator" class="text-xs font-semibold text-teal-700">Viewing Page 1 of 4</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <button type="button" data-page-target="1" class="stepper-card text-left p-3 rounded-xl border-2 transition flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Page 1</span>
+            <span id="stepper-badge-1" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-navy-800">0 / 15 pts</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-navy-900 leading-snug">Module 1 — Unit 1: Introduction to Security</div>
+        </button>
+
+        <button type="button" data-page-target="2" class="stepper-card text-left p-3 rounded-xl border-2 transition flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Page 2</span>
+            <span id="stepper-badge-2" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-navy-800">0 / 15 pts</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-navy-900 leading-snug">Module 2 — Unit 2.1: Cyber Foundations &amp; Risk</div>
+        </button>
+
+        <button type="button" data-page-target="3" class="stepper-card text-left p-3 rounded-xl border-2 transition flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Page 3</span>
+            <span id="stepper-badge-3" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-navy-800">0 / 9 pts</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-navy-900 leading-snug">Module 3 — Units 2.2–2.4: Securing Physical Spaces</div>
+        </button>
+
+        <button type="button" data-page-target="4" class="stepper-card text-left p-3 rounded-xl border-2 transition flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Page 4</span>
+            <span id="stepper-badge-4" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-navy-800">0 / 9 pts</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-navy-900 leading-snug">Module 4 — Unit 3.1: Network Diagnostics</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 1: MODULE 1 — UNIT 1 (TOPICS 1.1 – 1.5)                          -->
+    <!-- ===================================================================== -->
+    <section id="module-page-1" data-module-page="1" class="module-page bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-navy-800 text-white px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 border-b-4 border-teal-600">
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-wide">MODULE 1: UNIT 1 (TOPICS 1.1 – 1.5) &nbsp;|&nbsp; Social Engineering, Auth, Wi-Fi &amp; AI</h2>
+        <span id="unit1-badge" class="text-xs font-bold bg-navy-900 px-3 py-1 rounded-full border border-teal-500/50 text-ice-100">0 / 15 pts</span>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Collapsible Quick Concept Refresher -->
+        <details class="group bg-ice-50 border border-ice-300 rounded-xl overflow-hidden">
+          <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold text-navy-800 flex items-center justify-between select-none hover:bg-ice-100 transition">
+            <span>Quick Concept Refresher • Unit 1 (Topics 1.1 – 1.5) — Click to expand or collapse</span>
+            <span class="text-teal-700 font-mono text-xs">[Toggle]</span>
+          </summary>
+          <div class="p-4 pt-2 border-t border-ice-200 text-xs sm:text-sm text-slate-700 space-y-3 bg-white">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy-900 block mb-1">1.1 Social Engineering &amp; Phishing</strong>
+                Psychological manipulation (urgency, authority, fear, pretexting) bypasses technical perimeter firewalls because authorized users willingly hand over credentials or funds. Look for look-alike sender domains, generic greetings, artificial deadlines, and mismatched link URLs.
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy-900 block mb-1">1.2 Authentication &amp; Password Attacks</strong>
+                Brute-force/dictionary attacks test thousands of passwords against one account. Defend with <strong>account lockouts</strong>, <strong>MFA</strong>, and long <strong>passphrases</strong> (16+ characters), which exponentially expand possible combinations against offline cracking.
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy-900 block mb-1">1.3 Public Networks &amp; VPNs</strong>
+                Open public Wi-Fi exposes traffic to local <strong>packet sniffing</strong> and fake duplicate access points (<strong>on-path attacks</strong>). Always enable an encrypted <strong>VPN tunnel</strong> and verify HTTPS before logging into sensitive accounts.
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy-900 block mb-1">1.4 &amp; 1.5 AI in Offense &amp; Defense</strong>
+                Attackers use <strong>AI voice cloning</strong> and deepfakes to make phone impersonation/pretexting believable. Security Operations (SecOps) teams use <strong>machine learning</strong> to learn normal user baselines and automatically flag anomalous off-hours activity.
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- APPLIED LAB 1 -->
+        <div class="lab-box rounded-2xl p-5 sm:p-6 space-y-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">UNIT 1 APPLIED LAB: Vendor Invoice Forensics, Scenario Matching &amp; Analysis</h3>
+              <span class="text-xs font-bold uppercase tracking-wider bg-teal-600 text-white px-2.5 py-1 rounded-md">15 Points Total</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1">Apply Unit 1 principles to these brand-new scenarios.</p>
+          </div>
+
+          <!-- Task 1A: Fresh Phishing Message Forensics (Click-to-Flag 4 Red Flags) -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 1A • Vendor Invoice Phishing Forensics (4 pts)</span>
+              <span id="u1-flags-score" class="text-xs font-bold text-slate-600">0 / 4 flags identified</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">
+              An accounts-payable clerk at <strong>Northstar Logistics</strong> receives the email below. Click the <strong>4 suspicious red-flag segments</strong> embedded in the message:
+            </p>
+
+            <div class="bg-slate-50 border border-slate-300 rounded-lg p-4 font-mono text-xs sm:text-sm space-y-2">
+              <div><span class="text-slate-500">From:</span> <span class="red-flag-token" data-flag-id="f_domain" data-is-flag="true">billing@apex-cloudserv1ces.com</span></div>
+              <div><span class="text-slate-500">To:</span> <span class="red-flag-token" data-flag-id="f_to" data-is-flag="false">ap-desk@northstarlogistics.org</span></div>
+              <div><span class="text-slate-500">Subject:</span> <span class="red-flag-token" data-flag-id="f_urgency" data-is-flag="true">ACTION REQUIRED: Cloud Domain Expires in 2 Hours</span></div>
+              <hr class="border-slate-200 my-2" />
+              <p class="font-sans text-slate-800 leading-relaxed">
+                <span class="red-flag-token" data-flag-id="f_greeting" data-is-flag="true">Dear Valued Customer,</span> Your organization&apos;s primary cloud hosting subscription failed auto-renewal today. To prevent immediate deletion of all company files at 5:00 PM, <span class="red-flag-token" data-flag-id="f_link" data-is-flag="true">sign in with your corporate credentials at http://login-verify-portal.co/auth</span> to approve the emergency wire invoice.
+              </p>
+              <div class="font-sans text-[11px] text-slate-500 pt-1">
+                <span class="red-flag-token" data-flag-id="f_footer" data-is-flag="false">Reference ID: INV-88412 | Automated Billing Notice</span>
+              </div>
+            </div>
+            <div id="u1-flags-feedback" class="text-xs font-medium text-slate-600">Click any underlined segment in the email to inspect and flag it.</div>
+          </div>
+
+          <!-- Task 1B: Fresh 5-Item Authentication & AI Defense Matching Matrix -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 1B • Authentication, Public Wi-Fi &amp; AI Matching Matrix (5 pts)</span>
+              <span id="u1-match-score" class="text-xs font-bold text-slate-600">0 / 5 matched</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">Match each fresh scenario to the exact Unit 1 defense, attack, or capability it illustrates:</p>
+
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-7 text-xs sm:text-sm text-slate-800">
+                  <strong>1.</strong> An attacker runs an automated script testing 3,000 common passwords against a CFO&apos;s cloud portal login in five minutes.
+                </div>
+                <div class="md:col-span-5">
+                  <select data-match-id="m1" class="u1-match-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-medium">
+                    <option value="">-- Select Concept / Defense --</option>
+                    <option value="dict_attack">Brute-Force / Dictionary Attack</option>
+                    <option value="passphrase">Passphrase Length Keyspace</option>
+                    <option value="vpn_tunnel">Encrypted VPN Tunnel</option>
+                    <option value="voice_clone">AI Voice Cloning Pretext</option>
+                    <option value="secops_ml">SecOps Behavioral Anomaly Detection</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-7 text-xs sm:text-sm text-slate-800">
+                  <strong>2.</strong> A developer switches from <code>Summer26!</code> to the 24-character phrase <code>river-lantern-velvet-compass</code> to resist offline hash cracking.
+                </div>
+                <div class="md:col-span-5">
+                  <select data-match-id="m2" class="u1-match-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-medium">
+                    <option value="">-- Select Concept / Defense --</option>
+                    <option value="dict_attack">Brute-Force / Dictionary Attack</option>
+                    <option value="passphrase">Passphrase Length Keyspace</option>
+                    <option value="vpn_tunnel">Encrypted VPN Tunnel</option>
+                    <option value="voice_clone">AI Voice Cloning Pretext</option>
+                    <option value="secops_ml">SecOps Behavioral Anomaly Detection</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-7 text-xs sm:text-sm text-slate-800">
+                  <strong>3.</strong> While reviewing client contracts on an open hotel lobby Wi-Fi hotspot, an auditor activates an encrypted tunnel to block local packet sniffers.
+                </div>
+                <div class="md:col-span-5">
+                  <select data-match-id="m3" class="u1-match-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-medium">
+                    <option value="">-- Select Concept / Defense --</option>
+                    <option value="dict_attack">Brute-Force / Dictionary Attack</option>
+                    <option value="passphrase">Passphrase Length Keyspace</option>
+                    <option value="vpn_tunnel">Encrypted VPN Tunnel</option>
+                    <option value="voice_clone">AI Voice Cloning Pretext</option>
+                    <option value="secops_ml">SecOps Behavioral Anomaly Detection</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-7 text-xs sm:text-sm text-slate-800">
+                  <strong>4.</strong> A payroll specialist receives a voicemail sounding identical to the company president requesting an urgent routing-number change.
+                </div>
+                <div class="md:col-span-5">
+                  <select data-match-id="m4" class="u1-match-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-medium">
+                    <option value="">-- Select Concept / Defense --</option>
+                    <option value="dict_attack">Brute-Force / Dictionary Attack</option>
+                    <option value="passphrase">Passphrase Length Keyspace</option>
+                    <option value="vpn_tunnel">Encrypted VPN Tunnel</option>
+                    <option value="voice_clone">AI Voice Cloning Pretext</option>
+                    <option value="secops_ml">SecOps Behavioral Anomaly Detection</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-7 text-xs sm:text-sm text-slate-800">
+                  <strong>5.</strong> A machine-learning monitor notices an HR account downloading 40 GB of employee tax records at 3:15 AM and triggers an immediate alert.
+                </div>
+                <div class="md:col-span-5">
+                  <select data-match-id="m5" class="u1-match-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-medium">
+                    <option value="">-- Select Concept / Defense --</option>
+                    <option value="dict_attack">Brute-Force / Dictionary Attack</option>
+                    <option value="passphrase">Passphrase Length Keyspace</option>
+                    <option value="vpn_tunnel">Encrypted VPN Tunnel</option>
+                    <option value="voice_clone">AI Voice Cloning Pretext</option>
+                    <option value="secops_ml">SecOps Behavioral Anomaly Detection</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="u1-match-feedback" class="text-xs font-medium text-slate-600">Select a match for all five scenarios above.</div>
+          </div>
+
+          <!-- Task 1C: Fresh Short Answer 1 -->
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label for="sa-u1-q1" class="text-sm font-bold text-navy-900">
+                1. A freelance journalist works from a busy train-station cafe using open Wi-Fi, logs into an editorial portal with a 20-character passphrase plus authenticator-app MFA, and routes all traffic through a VPN. Explain how EACH of these three controls protects the journalist against different threats on that public network.
+              </label>
+              <span id="score-sa-u1-q1" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded bg-white border border-teal-600/40 text-navy-800">0 / 3 pts</span>
+            </div>
+            <textarea id="sa-u1-q1" rows="4" placeholder="Write 2–3 complete sentences explaining how the VPN, passphrase, and MFA each defend against specific threats..." class="sa-input w-full p-3.5 rounded-xl bg-white border-2 border-teal-600/50 focus:border-teal-600 focus:outline-none text-sm leading-relaxed shadow-inner"></textarea>
+            <div id="fb-sa-u1-q1" class="text-xs text-slate-700 bg-white/85 px-3 py-2 rounded-lg border border-slate-200 hidden"></div>
+          </div>
+
+          <!-- Task 1D: Fresh Short Answer 2 -->
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label for="sa-u1-q2" class="text-sm font-bold text-navy-900">
+                2. A mid-sized retail company currently relies on two IT staff members manually reviewing thousands of daily login logs once a week. Explain how deploying AI-assisted anomaly detection in Security Operations improves their ability to catch compromised accounts.
+              </label>
+              <span id="score-sa-u1-q2" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded bg-white border border-teal-600/40 text-navy-800">0 / 3 pts</span>
+            </div>
+            <textarea id="sa-u1-q2" rows="4" placeholder="Write 2–3 complete sentences contrasting manual log review with AI behavioral baselining and real-time anomaly alerts..." class="sa-input w-full p-3.5 rounded-xl bg-white border-2 border-teal-600/50 focus:border-teal-600 focus:outline-none text-sm leading-relaxed shadow-inner"></textarea>
+            <div id="fb-sa-u1-q2" class="text-xs text-slate-700 bg-white/85 px-3 py-2 rounded-lg border border-slate-200 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Page 1 Footer Navigation -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs font-semibold text-slate-500">Page 1 of 4 • Module 1: Unit 1 Introduction to Security</span>
+          <button type="button" data-page-target="2" class="page-nav-action inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition">
+            <span>Next Module: Unit 2.1 Cyber Foundations →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 2: MODULE 2 — UNIT 2.1 (CYBER FOUNDATIONS & RISK TRIAGE)         -->
+    <!-- ===================================================================== -->
+    <section id="module-page-2" data-module-page="2" class="module-page bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden" style="display: none;">
+      <div class="bg-navy-800 text-white px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 border-b-4 border-teal-600">
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-wide">MODULE 2: UNIT 2.1 (TOPIC 2.1) &nbsp;|&nbsp; Risk Triage, Controls &amp; Attack Lifecycle</h2>
+        <span id="unit21-badge" class="text-xs font-bold bg-navy-900 px-3 py-1 rounded-full border border-teal-500/50 text-ice-100">0 / 15 pts</span>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Collapsible Quick Concept Refresher -->
+        <details class="group bg-ice-50 border border-ice-300 rounded-xl overflow-hidden">
+          <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold text-navy-800 flex items-center justify-between select-none hover:bg-ice-100 transition">
+            <span>Quick Concept Refresher • Unit 2.1 (Threat Actors, Risk Strategies, Controls &amp; Lifecycle) — Click to toggle</span>
+            <span class="text-teal-700 font-mono text-xs">[Toggle]</span>
+          </summary>
+          <div class="p-4 pt-2 border-t border-ice-200 text-xs sm:text-sm text-slate-700 space-y-3 bg-white">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy-900 block mb-1">Risk Management Strategies</strong>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                  <li><strong>Mitigation:</strong> Apply patches/controls to reduce likelihood or impact.</li>
+                  <li><strong>Transference:</strong> Shift financial risk via cyber insurance or third-party outsourcing.</li>
+                  <li><strong>Avoidance:</strong> Stop the risky activity or shut down the asset entirely.</li>
+                  <li><strong>Acceptance:</strong> Document low-severity risk without added spending.</li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy-900 block mb-1">Control Categories &amp; Defense-in-Depth</strong>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                  <li><strong>Technical (T):</strong> Encryption, IPS, firewalls, MFA, biometrics.</li>
+                  <li><strong>Managerial (M):</strong> Policies, training, background checks, governance.</li>
+                  <li><strong>Physical (P):</strong> Barriers, locks, fences, cameras, badges.</li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy-900 block mb-1">Threat Actors &amp; Attack Lifecycle</strong>
+                <p class="text-xs"><strong>Nation-state threat actors</strong> conduct stealthy, long-term espionage. Attack stages move from <em>External Recon &rarr; Initial Access &rarr; Internal Recon/Discovery &rarr; Lateral Movement/Privilege Escalation &rarr; Exfiltration/Impact</em>.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- APPLIED LAB 2.1 -->
+        <div class="lab-box rounded-2xl p-5 sm:p-6 space-y-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">UNIT 2.1 APPLIED LAB: Biotech Control Audit, Bank Risk Triage &amp; Breach Timeline</h3>
+              <span class="text-xs font-bold uppercase tracking-wider bg-teal-600 text-white px-2.5 py-1 rounded-md">15 Points Total</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1">Evaluate brand-new organizational controls, bank risk scenarios, and a manufacturing breach timeline.</p>
+          </div>
+
+          <!-- Task 2.1A: 6-Item Control Classification Challenge (T / M / P) -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 2.1A • Helix Biotech Security Control Audit (3 pts — 0.5 pt each)</span>
+              <span id="u21-class-score" class="text-xs font-bold text-slate-600">0 / 6 classified</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">Classify each newly deployed control at <strong>Helix Biotech</strong> as <strong>Technical (T)</strong>, <strong>Managerial/Administrative (M)</strong>, or <strong>Physical (P)</strong>:</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <span class="text-xs sm:text-sm font-medium text-slate-800"><strong>1.</strong> Full-disk encryption enabled on all research laptops</span>
+                <select data-class-id="c1" class="u21-class-select text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="">Select</option>
+                  <option value="T">Technical (T)</option>
+                  <option value="M">Managerial (M)</option>
+                  <option value="P">Physical (P)</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <span class="text-xs sm:text-sm font-medium text-slate-800"><strong>2.</strong> Mandatory background checks for lab contractors</span>
+                <select data-class-id="c2" class="u21-class-select text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="">Select</option>
+                  <option value="T">Technical (T)</option>
+                  <option value="M">Managerial (M)</option>
+                  <option value="P">Physical (P)</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <span class="text-xs sm:text-sm font-medium text-slate-800"><strong>3.</strong> Reinforced concrete vehicle barriers at the lobby entrance</span>
+                <select data-class-id="c3" class="u21-class-select text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="">Select</option>
+                  <option value="T">Technical (T)</option>
+                  <option value="M">Managerial (M)</option>
+                  <option value="P">Physical (P)</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <span class="text-xs sm:text-sm font-medium text-slate-800"><strong>4.</strong> Annual incident-response tabletop exercise policy</span>
+                <select data-class-id="c4" class="u21-class-select text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="">Select</option>
+                  <option value="T">Technical (T)</option>
+                  <option value="M">Managerial (M)</option>
+                  <option value="P">Physical (P)</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <span class="text-xs sm:text-sm font-medium text-slate-800"><strong>5.</strong> Network Intrusion Prevention System (IPS) filtering traffic</span>
+                <select data-class-id="c5" class="u21-class-select text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="">Select</option>
+                  <option value="T">Technical (T)</option>
+                  <option value="M">Managerial (M)</option>
+                  <option value="P">Physical (P)</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <span class="text-xs sm:text-sm font-medium text-slate-800"><strong>6.</strong> Heavy-duty deadbolt &amp; badge reader on the server closet</span>
+                <select data-class-id="c6" class="u21-class-select text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="">Select</option>
+                  <option value="T">Technical (T)</option>
+                  <option value="M">Managerial (M)</option>
+                  <option value="P">Physical (P)</option>
+                </select>
+              </div>
+            </div>
+            <div id="u21-class-feedback" class="text-xs font-medium text-slate-600">Classify all six controls above to verify your results.</div>
+          </div>
+
+          <!-- Task 2.1B: Regional Bank Risk Matrix & Strategy Triage -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 2.1B • Crestview Regional Bank Risk Strategy Triage (3 pts)</span>
+              <span id="u21-triage-score" class="text-xs font-bold text-slate-600">0 / 3 triaged</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">Select the most appropriate <strong>Risk Management Strategy</strong> for each of the bank&apos;s three risk register findings:</p>
+
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-8 text-xs sm:text-sm text-slate-800">
+                  <strong>Case 1 (Score: 25 — Likelihood 5 × Impact 5):</strong> Public-facing customer loan portal has an unpatched software flaw with active attack code circulating online.
+                </div>
+                <div class="md:col-span-4">
+                  <select data-triage-id="t1" class="u21-triage-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                    <option value="">-- Select Strategy --</option>
+                    <option value="mitigation">Risk Mitigation</option>
+                    <option value="acceptance">Risk Acceptance</option>
+                    <option value="transference">Risk Transference</option>
+                    <option value="avoidance">Risk Avoidance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-8 text-xs sm:text-sm text-slate-800">
+                  <strong>Case 2 (Score: 2 — Likelihood 1 × Impact 2):</strong> Minor cosmetic paint scuff on an exterior brick wall near the branch parking lot; repair costs exceed any security benefit.
+                </div>
+                <div class="md:col-span-4">
+                  <select data-triage-id="t2" class="u21-triage-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                    <option value="">-- Select Strategy --</option>
+                    <option value="mitigation">Risk Mitigation</option>
+                    <option value="acceptance">Risk Acceptance</option>
+                    <option value="transference">Risk Transference</option>
+                    <option value="avoidance">Risk Avoidance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div class="md:col-span-8 text-xs sm:text-sm text-slate-800">
+                  <strong>Case 3 (High Financial Impact):</strong> Potential liability from merchant credit-card processing breaches; the bank outsources processing to a certified vendor and buys cyber liability insurance.
+                </div>
+                <div class="md:col-span-4">
+                  <select data-triage-id="t3" class="u21-triage-select w-full text-xs sm:text-sm p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                    <option value="">-- Select Strategy --</option>
+                    <option value="mitigation">Risk Mitigation</option>
+                    <option value="acceptance">Risk Acceptance</option>
+                    <option value="transference">Risk Transference</option>
+                    <option value="avoidance">Risk Avoidance</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="u21-triage-feedback" class="text-xs font-medium text-slate-600">Select a risk management strategy for all three bank cases.</div>
+          </div>
+
+          <!-- Task 2.1C: Fresh Manufacturing Firm Attack Lifecycle Ordering -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 2.1C • AeroForge Manufacturing Breach Sequence Builder (3 pts)</span>
+              <span id="u21-order-score" class="text-xs font-bold text-slate-600">0 / 5 stages aligned</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">Use <strong>↑ / ↓</strong> to order the 5 events of a nation-state intrusion at <strong>AeroForge Manufacturing</strong> from Step 1 (earliest) to Step 5 (final):</p>
+            <div id="lifecycle-list" class="space-y-2"></div>
+            <div id="u21-order-feedback" class="text-xs font-medium text-slate-600">Arrange all 5 intrusion stages in chronological order.</div>
+          </div>
+
+          <!-- Task 2.1D: Fresh Short Answer 1 -->
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label for="sa-u21-q1" class="text-sm font-bold text-navy-900">
+                1. Justify your strategy choices in Task 2.1B for Case 1 (the unpatched customer loan portal) and Case 3 (outsourced card processing + cyber insurance). How does each strategy address likelihood or financial impact?
+              </label>
+              <span id="score-sa-u21-q1" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded bg-white border border-teal-600/40 text-navy-800">0 / 3 pts</span>
+            </div>
+            <textarea id="sa-u21-q1" rows="4" placeholder="Write 2–3 complete sentences explaining how Risk Mitigation and Risk Transference operate in those two cases..." class="sa-input w-full p-3.5 rounded-xl bg-white border-2 border-teal-600/50 focus:border-teal-600 focus:outline-none text-sm leading-relaxed shadow-inner"></textarea>
+            <div id="fb-sa-u21-q1" class="text-xs text-slate-700 bg-white/85 px-3 py-2 rounded-lg border border-slate-200 hidden"></div>
+          </div>
+
+          <!-- Task 2.1E: Fresh Short Answer 2 -->
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label for="sa-u21-q2" class="text-sm font-bold text-navy-900">
+                2. A nation-state threat actor infiltrates an electric grid operator, stays hidden for seven months mapping turbine controllers, and steals proprietary schematics. Identify the threat actor category and explain why cybersecurity governance is critical to preventing or limiting this type of long-term intrusion.
+              </label>
+              <span id="score-sa-u21-q2" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded bg-white border border-teal-600/40 text-navy-800">0 / 3 pts</span>
+            </div>
+            <textarea id="sa-u21-q2" rows="4" placeholder="Write 2–3 complete sentences naming the threat actor and explaining the role of cybersecurity governance..." class="sa-input w-full p-3.5 rounded-xl bg-white border-2 border-teal-600/50 focus:border-teal-600 focus:outline-none text-sm leading-relaxed shadow-inner"></textarea>
+            <div id="fb-sa-u21-q2" class="text-xs text-slate-700 bg-white/85 px-3 py-2 rounded-lg border border-slate-200 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Page 2 Footer Navigation -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page-target="1" class="page-nav-action inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <span>← Previous Module</span>
+          </button>
+          <span class="text-xs font-semibold text-slate-500">Page 2 of 4 • Module 2: Unit 2.1</span>
+          <button type="button" data-page-target="3" class="page-nav-action inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition">
+            <span>Next Module: Units 2.2–2.4 Physical Security →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 3: MODULE 3 — UNITS 2.2 – 2.4 (SECURING PHYSICAL SPACES)         -->
+    <!-- ===================================================================== -->
+    <section id="module-page-3" data-module-page="3" class="module-page bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden" style="display: none;">
+      <div class="bg-navy-800 text-white px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 border-b-4 border-teal-600">
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-wide">MODULE 3: UNITS 2.2 – 2.4 &nbsp;|&nbsp; Securing Physical Spaces &amp; Incident Forensics</h2>
+        <span id="unit22-badge" class="text-xs font-bold bg-navy-900 px-3 py-1 rounded-full border border-teal-500/50 text-ice-100">0 / 9 pts</span>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Collapsible Quick Concept Refresher -->
+        <details class="group bg-ice-50 border border-ice-300 rounded-xl overflow-hidden">
+          <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold text-navy-800 flex items-center justify-between select-none hover:bg-ice-100 transition">
+            <span>Quick Concept Refresher • Units 2.2 – 2.4 (Physical Attacks, Controls, Choke Points &amp; Logs) — Click to toggle</span>
+            <span class="text-teal-700 font-mono text-xs">[Toggle]</span>
+          </summary>
+          <div class="p-4 pt-2 border-t border-ice-200 text-xs sm:text-sm text-slate-700 space-y-2 bg-white">
+            <p><strong>Physical Attacks (2.2):</strong> <em>Tailgating/Piggybacking</em> (following authorized staff through badge doors), <em>Dumpster Diving</em> (recovering unshredded diagrams/passwords from trash), and <em>Device Tampering/Theft</em> (plugging rogue USB hardware loggers or mini-computers into exposed ports).</p>
+            <p><strong>Preventive vs. Detective Controls (2.3–2.4):</strong> <em>Preventive</em> controls physically block entry (fencing, gates, deadbolts, badge checkpoints, locked shredders, anti-tailgating policies). <em>Detective</em> controls record and alert on breaches (CCTV cameras, motion sensors, door alarms, badge access logs).</p>
+            <p><strong>Choke Points &amp; Investigation (2.4):</strong> Place cameras at choke points (main entrances, server corridors, interior emergency exits) to eliminate blind spots. Investigate forced entries by cross-referencing timestamped CCTV footage with motion sensor and door alarm logs.</p>
+          </div>
+        </details>
+
+        <!-- APPLIED LAB 2.2-2.4 -->
+        <div class="lab-box rounded-2xl p-5 sm:p-6 space-y-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">UNITS 2.2 – 2.4 APPLIED LAB: Semiconductor Control Sorter &amp; Horizon Robotics Floorplan</h3>
+              <span class="text-xs font-bold uppercase tracking-wider bg-teal-600 text-white px-2.5 py-1 rounded-md">9 Points Total</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1">Sort semiconductor lab controls and investigate a physical breach using the interactive floorplan below.</p>
+          </div>
+
+          <!-- Task 3A: Semiconductor Lab Preventive vs Detective Sorter -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 3A • Foundry Semiconductor Lab Control Sorter (3 pts)</span>
+              <span id="u22-sort-score" class="text-xs font-bold text-slate-600">0 / 6 sorted</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">Classify each physical control installed at <strong>Foundry Semiconductor</strong> as <strong>Preventive</strong> or <strong>Detective</strong>:</p>
+            <div id="physical-sorter-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <div id="u22-sort-feedback" class="text-xs font-medium text-slate-600">Click Preventive or Detective on each card.</div>
+          </div>
+
+          <!-- Task 3B: Interactive Horizon Robotics Floorplan Choke-Point Selector -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 3B • Horizon Robotics Interactive Choke-Point Blueprint (3 pts)</span>
+              <span id="u22-bp-score" class="text-xs font-bold text-slate-600">0 / 2 optimal zones selected</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <strong>Incident Briefing:</strong> At 6:30 AM, an IT technician discovers an unauthorized USB hardware keylogger plugged into a conference-room PC at <strong>Horizon Robotics</strong>. Badge logs show zero swipes overnight, and the side emergency fire door latch was taped open. You have budget for <strong>2 high-priority camera/motion-sensor upgrades</strong> to eliminate blind spots along critical choke points. Click the <strong>2 optimal zones</strong> on the floorplan below:
+            </p>
+
+            <!-- Interactive SVG Floorplan -->
+            <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 overflow-x-auto">
+              <svg viewBox="0 0 680 270" class="w-full max-w-2xl mx-auto h-auto select-none" role="img" aria-label="Horizon Robotics Facility Floorplan">
+                <!-- Outer Building Walls -->
+                <rect x="20" y="20" width="640" height="230" rx="8" fill="#FFFFFF" stroke="#17375E" stroke-width="3" />
+                <!-- Interior Rooms -->
+                <!-- Breakroom (Top Left) -->
+                <rect x="20" y="20" width="180" height="100" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="110" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Employee Breakroom</text>
+                <text x="110" y="82" text-anchor="middle" font-size="10" fill="#64748B">(Low-risk coffee area)</text>
+
+                <!-- Conference & Reception (Bottom Left) -->
+                <rect x="20" y="120" width="220" height="130" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="130" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">Reception &amp; Conf. Room</text>
+                <text x="130" y="192" text-anchor="middle" font-size="10" fill="#DC2626" font-weight="600">[Rogue USB Found Here]</text>
+
+                <!-- Central Choke-Point Corridor -->
+                <rect x="240" y="20" width="210" height="230" fill="#EBF3F5" stroke="#21667E" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="345" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="#184E61">Main Access Corridor</text>
+                <text x="345" y="152" text-anchor="middle" font-size="10" fill="#21667E">(Connects exits to R&amp;D/Servers)</text>
+
+                <!-- Server & R&D Vault (Right) -->
+                <rect x="450" y="20" width="210" height="145" fill="#FEF2F2" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="555" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">Server &amp; R&amp;D Prototype Lab</text>
+                <text x="555" y="105" text-anchor="middle" font-size="10" fill="#7F1D1D">(High-Value Assets)</text>
+
+                <!-- Storage Closet (Bottom Right) -->
+                <rect x="450" y="165" width="210" height="85" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="555" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Janitorial Supply Closet</text>
+                <text x="555" y="221" text-anchor="middle" font-size="10" fill="#64748B">(Mops &amp; paper towels)</text>
+
+                <!-- Doors -->
+                <rect x="295" y="244" width="60" height="10" fill="#D97706" />
+                <text x="325" y="238" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">Side Fire Exit</text>
+
+                <!-- Clickable Sensor/Camera Nodes -->
+                <!-- Node Z1: Breakroom -->
+                <g class="bp-node" data-zone="z_breakroom" transform="translate(65, 42)">
+                  <circle cx="0" cy="0" r="15" fill="#FFFFFF" stroke="#17375E" stroke-width="2" />
+                  <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#17375E">Z1</text>
+                </g>
+
+                <!-- Node Z2: Interior Side Fire Exit & Conference Approach (OPTIMAL 1) -->
+                <g class="bp-node" data-zone="z_fire_exit" transform="translate(265, 222)">
+                  <circle cx="0" cy="0" r="15" fill="#FFFFFF" stroke="#17375E" stroke-width="2" />
+                  <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#17375E">Z2</text>
+                </g>
+
+                <!-- Node Z3: Server Lab & Main Corridor Choke Point (OPTIMAL 2) -->
+                <g class="bp-node" data-zone="z_server_corridor" transform="translate(432, 92)">
+                  <circle cx="0" cy="0" r="15" fill="#FFFFFF" stroke="#17375E" stroke-width="2" />
+                  <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#17375E">Z3</text>
+                </g>
+
+                <!-- Node Z4: Janitorial Closet -->
+                <g class="bp-node" data-zone="z_closet" transform="translate(595, 190)">
+                  <circle cx="0" cy="0" r="15" fill="#FFFFFF" stroke="#17375E" stroke-width="2" />
+                  <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#17375E">Z4</text>
+                </g>
+              </svg>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-[11px] text-slate-700">
+                <div class="bg-white p-2 rounded border border-slate-200"><strong>Z1:</strong> Breakroom Microwave</div>
+                <div class="bg-white p-2 rounded border border-slate-200"><strong>Z2:</strong> Side Fire Exit &amp; Conf. Hall</div>
+                <div class="bg-white p-2 rounded border border-slate-200"><strong>Z3:</strong> Server Lab Corridor Choke</div>
+                <div class="bg-white p-2 rounded border border-slate-200"><strong>Z4:</strong> Janitorial Supply Closet</div>
+              </div>
+            </div>
+            <div id="u22-bp-feedback" class="text-xs font-medium text-slate-600">Click two zone circles (Z1–Z4) on the floorplan above.</div>
+          </div>
+
+          <!-- Task 3C: Fresh Physical Incident Investigation Short Answer -->
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label for="sa-u22-q1" class="text-sm font-bold text-navy-900">
+                1. Based on the Horizon Robotics incident above (taped side fire door + unauthorized USB hardware logger on a conference PC + zero badge swipes), identify the physical attacks/vulnerabilities involved and explain which TWO detection records investigators should cross-reference to establish when the intruder entered.
+              </label>
+              <span id="score-sa-u22-q1" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded bg-white border border-teal-600/40 text-navy-800">0 / 3 pts</span>
+            </div>
+            <textarea id="sa-u22-q1" rows="4" placeholder="Write 2–3 complete sentences identifying the physical attack/vulnerability and the two detection logs to cross-reference..." class="sa-input w-full p-3.5 rounded-xl bg-white border-2 border-teal-600/50 focus:border-teal-600 focus:outline-none text-sm leading-relaxed shadow-inner"></textarea>
+            <div id="fb-sa-u22-q1" class="text-xs text-slate-700 bg-white/85 px-3 py-2 rounded-lg border border-slate-200 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Page 3 Footer Navigation -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page-target="2" class="page-nav-action inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <span>← Previous Module</span>
+          </button>
+          <span class="text-xs font-semibold text-slate-500">Page 3 of 4 • Module 3: Units 2.2–2.4</span>
+          <button type="button" data-page-target="4" class="page-nav-action inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition">
+            <span>Next Module: Unit 3.1 Network Diagnostics →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 4: MODULE 4 — UNIT 3.1 (NETWORK VULNERABILITIES & CLI LAB)       -->
+    <!-- ===================================================================== -->
+    <section id="module-page-4" data-module-page="4" class="module-page bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden" style="display: none;">
+      <div class="bg-navy-800 text-white px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 border-b-4 border-teal-600">
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-wide">MODULE 4: UNIT 3.1 (TOPIC 3.1) &nbsp;|&nbsp; CLI Port Auditing &amp; Packet Capture Forensics</h2>
+        <span id="unit31-badge" class="text-xs font-bold bg-navy-900 px-3 py-1 rounded-full border border-teal-500/50 text-ice-100">0 / 9 pts</span>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Collapsible Quick Concept Refresher -->
+        <details class="group bg-ice-50 border border-ice-300 rounded-xl overflow-hidden">
+          <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold text-navy-800 flex items-center justify-between select-none hover:bg-ice-100 transition">
+            <span>Quick Concept Refresher • Unit 3.1 (Port Scanning, DoS/DDoS, Spoofing, Sniffing &amp; CLI Tools) — Click to toggle</span>
+            <span class="text-teal-700 font-mono text-xs">[Toggle]</span>
+          </summary>
+          <div class="p-4 pt-2 border-t border-ice-200 text-xs sm:text-sm text-slate-700 space-y-2 bg-white">
+            <p><strong>Network Threats:</strong> <em>Reconnaissance / Port Scanning</em> probes sequential ports (21, 22, 23, 80, 443, 3389) to discover listening services. <em>DoS / DDoS Floods</em> overwhelm servers with massive volumes of incomplete connection requests from one or hundreds of IPs. <em>On-Path Spoofing</em> sends forged local network address replies to route workstation traffic through an attacker&apos;s laptop.</p>
+            <p><strong>Plaintext vs. Encrypted Protocols &amp; Tools:</strong> Legacy services like <strong>FTP (port 21)</strong>, <strong>Telnet (port 23)</strong>, and <strong>HTTP (port 80)</strong> send credentials and data in readable plaintext, exposing them to <strong>packet sniffing</strong>. Encrypted alternatives (SFTP/SSH on port 22, HTTPS on port 443) protect traffic. Use <code>netstat</code> or <code>ss</code> to audit listening ports and <strong>Wireshark</strong> to inspect packet captures.</p>
+          </div>
+        </details>
+
+        <!-- APPLIED LAB 3.1 -->
+        <div class="lab-box rounded-2xl p-5 sm:p-6 space-y-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">UNIT 3.1 APPLIED LAB: `ss -tuln` &amp; Wireshark Live Incident Investigation</h3>
+              <span class="text-xs font-bold uppercase tracking-wider bg-teal-600 text-white px-2.5 py-1 rounded-md">9 Points Total</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1">Analyze the fresh CLI socket dump and Wireshark summary from an internal file server at <strong>Harborview Clinic</strong>.</p>
+          </div>
+
+          <!-- Task 4A: Fresh CLI & Wireshark Log Diagnostic Fill-In -->
+          <div class="bg-white rounded-xl border border-teal-600/40 p-4 sm:p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Task 4A • Socket Audit (`ss -tuln`) &amp; Wireshark Log Diagnostic (3 pts)</span>
+              <span id="u31-cli-score" class="text-xs font-bold text-slate-600">0 / 3 verified</span>
+            </div>
+
+            <!-- Simulated Terminal + Wireshark Summary -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div class="bg-slate-900 text-emerald-300 font-mono text-xs p-4 rounded-xl overflow-x-auto leading-relaxed">
+                <div class="text-slate-400"># Server Socket Audit: ss -tuln</div>
+                <div>Netid &nbsp;State &nbsp;&nbsp;Local Address:Port</div>
+                <div class="text-amber-300 font-semibold">tcp &nbsp;&nbsp;&nbsp;LISTEN &nbsp;0.0.0.0:21 &nbsp;&nbsp;(vsftpd / FTP)</div>
+                <div>tcp &nbsp;&nbsp;&nbsp;LISTEN &nbsp;0.0.0.0:22 &nbsp;&nbsp;(sshd / SSH)</div>
+                <div class="text-amber-300 font-semibold">tcp &nbsp;&nbsp;&nbsp;LISTEN &nbsp;0.0.0.0:80 &nbsp;&nbsp;(http-admin)</div>
+                <div>tcp &nbsp;&nbsp;&nbsp;LISTEN &nbsp;0.0.0.0:443 &nbsp;(https-portal)</div>
+              </div>
+
+              <div class="bg-slate-900 text-sky-300 font-mono text-xs p-4 rounded-xl overflow-x-auto leading-relaxed">
+                <div class="text-slate-400"># Wireshark PCAP Alert Summary</div>
+                <div>[09:12:01] SRC 198.51.100.42 -&gt; DST 10.0.14.5</div>
+                <div class="text-amber-300">Probes to TCP ports: 21, 22, 23, 80, 443, 3389</div>
+                <div class="mt-2">[09:18:44] Local LAN Broadcast Alert:</div>
+                <div class="text-rose-300">Forged gateway replies redirecting LAN traffic to 10.0.14.99</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
+                <label for="cli-q1" class="block text-xs font-bold text-slate-800">1. Which plaintext file-transfer service is listening on port 21?</label>
+                <input id="cli-q1" type="text" placeholder="3-letter protocol" class="u31-cli-input w-full px-3 py-1.5 rounded border border-slate-300 bg-white text-xs sm:text-sm font-mono" />
+              </div>
+
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
+                <label for="cli-q2" class="block text-xs font-bold text-slate-800">2. What reconnaissance technique is shown at 09:12:01 across ports 21–3389?</label>
+                <input id="cli-q2" type="text" placeholder="e.g., port scanning" class="u31-cli-input w-full px-3 py-1.5 rounded border border-slate-300 bg-white text-xs sm:text-sm font-mono" />
+              </div>
+
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
+                <label for="cli-q3" class="block text-xs font-bold text-slate-800">3. What attack is occurring at 09:18:44 via forged gateway replies?</label>
+                <input id="cli-q3" type="text" placeholder="e.g., on-path / spoofing" class="u31-cli-input w-full px-3 py-1.5 rounded border border-slate-300 bg-white text-xs sm:text-sm font-mono" />
+              </div>
+            </div>
+            <div id="u31-cli-feedback" class="text-xs font-medium text-slate-600">Complete all three diagnostic fields based on the terminal and Wireshark outputs above.</div>
+          </div>
+
+          <!-- Task 4B: Fresh Network Short Answer 1 -->
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label for="sa-u31-q1" class="text-sm font-bold text-navy-900">
+                1. In the Harborview Clinic socket dump above, both FTP (port 21) and an HTTP admin panel (port 80) are exposed on an unpatched server reachable from the clinic guest Wi-Fi. Explain why these two open ports create a severe credential-theft risk and how they increase attack likelihood.
+              </label>
+              <span id="score-sa-u31-q1" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded bg-white border border-teal-600/40 text-navy-800">0 / 3 pts</span>
+            </div>
+            <textarea id="sa-u31-q1" rows="4" placeholder="Write 2–3 complete sentences explaining plaintext exposure to sniffing and why unpatched open ports elevate likelihood..." class="sa-input w-full p-3.5 rounded-xl bg-white border-2 border-teal-600/50 focus:border-teal-600 focus:outline-none text-sm leading-relaxed shadow-inner"></textarea>
+            <div id="fb-sa-u31-q1" class="text-xs text-slate-700 bg-white/85 px-3 py-2 rounded-lg border border-slate-200 hidden"></div>
+          </div>
+
+          <!-- Task 4C: Fresh Network Short Answer 2 -->
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label for="sa-u31-q2" class="text-sm font-bold text-navy-900">
+                2. During course registration morning, a university web server slows to a crawl. Explain what indicators in a Wireshark packet capture would tell an analyst whether the slowdown is caused by a Distributed Denial of Service (DDoS) flood rather than normal student traffic.
+              </label>
+              <span id="score-sa-u31-q2" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded bg-white border border-teal-600/40 text-navy-800">0 / 3 pts</span>
+            </div>
+            <textarea id="sa-u31-q2" rows="4" placeholder="Write 2–3 complete sentences describing packet spikes, incomplete connection requests, and distributed source IPs..." class="sa-input w-full p-3.5 rounded-xl bg-white border-2 border-teal-600/50 focus:border-teal-600 focus:outline-none text-sm leading-relaxed shadow-inner"></textarea>
+            <div id="fb-sa-u31-q2" class="text-xs text-slate-700 bg-white/85 px-3 py-2 rounded-lg border border-slate-200 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Page 4 Footer Navigation -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page-target="3" class="page-nav-action inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <span>← Previous Module</span>
+          </button>
+          <span class="text-xs font-semibold text-slate-500">Page 4 of 4 • Final Module Complete</span>
+          <button type="button" id="btn-finish-download-pdf" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span>Finish &amp; Download PDF Report</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Export Callout -->
+    <section class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg border border-teal-600/40">
+      <div>
+        <h3 class="text-lg font-extrabold">Export Your Stage 2 Applied Lab Report</h3>
+        <p class="text-xs sm:text-sm text-ice-200 mt-1">All work autosaves continuously in your browser. Download a formatted PDF report containing your student details, unit mastery breakdown, and all written diagnostic responses.</p>
+      </div>
+      <button id="btn-download-pdf-bottom" type="button" class="shrink-0 inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm px-5 py-3 rounded-xl shadow transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <span>Download PDF Report</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SOCRATIC AI STUDY COACH SLIDE-OVER DRAWER (STRICT NO-ANSWERS)         -->
+  <!-- ===================================================================== -->
+  <aside id="ai-coach-drawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] bg-white shadow-2xl border-l border-slate-300 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-amber-400">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-amber-400 text-navy-900 flex items-center justify-center font-extrabold text-sm">AI</div>
+        <div>
+          <h3 class="text-sm font-extrabold leading-tight">Socratic AI Study Coach</h3>
+          <p class="text-[11px] text-amber-300">Guides your reasoning • Never reveals answers</p>
+        </div>
+      </div>
+      <button id="btn-close-coach" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Guardrail Banner -->
+    <div class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900">
+      <strong>Socratic Coach Policy:</strong> I will ask guiding questions, point out clues in the logs/floorplan, and help test your reasoning—but I will never reveal answers or write responses for you.
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1.5">
+      <button type="button" class="coach-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-teal-600 hover:text-teal-700 transition" data-prompt="Give me a Socratic hint on the Vendor Invoice Phishing Forensics email without telling me which items to click.">Hint on Phishing Forensics</button>
+      <button type="button" class="coach-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-teal-600 hover:text-teal-700 transition" data-prompt="Help me reason through the Crestview Bank Risk Triage cases without telling me the answers.">Help with Risk Triage</button>
+      <button type="button" class="coach-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-teal-600 hover:text-teal-700 transition" data-prompt="Explain how to read the Harborview Clinic ss -tuln and Wireshark output without giving away the answers.">Explain CLI Output</button>
+      <button type="button" class="coach-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:border-teal-600 hover:text-teal-700 transition" data-prompt="Give me a hint on choosing the 2 best choke points on the Horizon Robotics floorplan without naming them.">Review Physical Choke Points</button>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div id="coach-messages" class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar bg-slate-50/60"></div>
+
+    <!-- Chat Input Form -->
+    <form id="coach-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+      <input id="coach-input" type="text" placeholder="Ask a question or test your reasoning for a hint..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+      <button type="submit" id="coach-send-btn" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-sm font-semibold transition">Send</button>
+    </form>
+  </aside>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-extrabold text-navy-900">Reset All Stage 2 Lab Progress?</h3>
+      <p class="text-sm text-slate-600">This will clear your student details, interactive forensics, floorplan selections, CLI diagnostics, written responses, and AI Coach history from this browser.</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white">Yes, Reset Lab</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-navy-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-teal-500/50 hidden"></div>
+
+  <script>
+    /**
+     * AP Cybersecurity Stage 2: Applied Mastery & Exam Readiness Lab
+     * Fresh Transfer Scenarios (Units 1.1 – 3.1), Real-Time Rubric Grading,
+     * localStorage Autosave, PDF Report Generator, and Socratic AI Study Coach
+     */
+    const STORAGE_KEY = 'ap_cyber_sem1_stage2_applied_lab_v1';
+    const REPORT_KEY = 'ap_cyber_sem1_stage2_applied_lab_report_v1';
+    const apiKey = ""; // Runtime-provided Gemini API key
+
+    // Fresh AeroForge Manufacturing Attack Lifecycle Stages (Unit 2.1C)
+    const LIFECYCLE_STAGES = [
+      { id: 'af1', order: 1, label: 'External Reconnaissance: Mapping AeroForge public web servers and employee profiles' },
+      { id: 'af2', order: 2, label: 'Initial Access: Compromising an engineering workstation via a targeted phishing attachment' },
+      { id: 'af3', order: 3, label: 'Internal Reconnaissance / Discovery: Searching the internal user directory for CAD administrator accounts' },
+      { id: 'af4', order: 4, label: 'Lateral Movement & Privilege Escalation: Pivoting from the workstation to the R&D file server' },
+      { id: 'af5', order: 5, label: 'Exfiltration / Impact: Copying proprietary turbine blueprints out of the network' }
+    ];
+
+    // Fresh Foundry Semiconductor Lab Controls (Unit 2.2A)
+    const PHYSICAL_CARDS = [
+      { id: 'fc1', text: 'Reinforced steel perimeter fencing around the wafer fab', answer: 'Preventive' },
+      { id: 'fc2', text: 'Passive infrared (PIR) motion sensors in cleanroom hallways', answer: 'Detective' },
+      { id: 'fc3', text: 'Locked cross-cut shredder consoles for discarded chip blueprints', answer: 'Preventive' },
+      { id: 'fc4', text: 'Server room forced-entry door alarm wired to security desk', answer: 'Detective' },
+      { id: 'fc5', text: 'Staffed badge-verification turnstile at the main lobby', answer: 'Preventive' },
+      { id: 'fc6', text: 'Timestamped CCTV cameras monitoring corridor choke points', answer: 'Detective' }
+    ];
+
+    // Rubric definitions for fresh Stage 2 short-answer prompts
+    const SA_RUBRICS = {
+      'sa-u1-q1': {
+        unit: 'Module 1 (Unit 1)',
+        title: 'Module 1 • Q1: Journalist Public Wi-Fi Layered Defense (VPN, Passphrase, MFA)',
+        maxPts: 3,
+        concepts: [
+          { label: 'VPN encrypts traffic to stop local packet sniffing / on-path eavesdropping', keywords: ['vpn', 'encrypt', 'tunnel', 'sniff', 'intercept', 'on-path', 'eavesdrop'] },
+          { label: '20-character passphrase exponentially expands combinations against offline cracking', keywords: ['passphrase', 'length', '20', 'combinat', 'keyspace', 'crack', 'offline', 'brute'] },
+          { label: 'Authenticator-app MFA blocks login even if password is stolen', keywords: ['mfa', 'multifactor', 'second factor', 'authenticator', 'stolen', 'even if'] }
+        ]
+      },
+      'sa-u1-q2': {
+        unit: 'Module 1 (Unit 1)',
+        title: 'Module 1 • Q2: SecOps AI Anomaly Detection vs. Manual Weekly Log Review',
+        maxPts: 3,
+        concepts: [
+          { label: 'Learns normal user/login behavior baseline across high log volumes', keywords: ['baseline', 'normal', 'learn', 'machine learning', 'behavior', 'pattern', 'volume'] },
+          { label: 'Automatically detects and flags unusual anomalies (off-hours/large transfers)', keywords: ['anomal', 'flag', 'alert', 'unusual', 'off-hour', 'detect'] },
+          { label: 'Faster real-time response compared to delayed weekly human review', keywords: ['fast', 'real-time', 'realtime', 'immediate', 'delay', 'week', 'manual', 'human'] }
+        ]
+      },
+      'sa-u21-q1': {
+        unit: 'Module 2 (Unit 2.1)',
+        title: 'Module 2 • Q1: Bank Risk Mitigation (Case 1) vs. Risk Transference (Case 3)',
+        maxPts: 3,
+        concepts: [
+          { label: 'Mitigation patches/restricts Case 1 portal to lower attack likelihood', keywords: ['mitigat', 'patch', 'restrict', 'likelihood', 'lower', 'reduce', 'case 1'] },
+          { label: 'Transference shifts financial loss via insurance/outsourcing in Case 3', keywords: ['transfer', 'insur', 'outsourc', 'financial', 'vendor', 'shift', 'third', 'case 3'] },
+          { label: 'Contrasts reducing technical likelihood vs. shifting financial impact', keywords: ['impact', 'cost', 'loss', 'operational', 'keep', 'service'] }
+        ]
+      },
+      'sa-u21-q2': {
+        unit: 'Module 2 (Unit 2.1)',
+        title: 'Module 2 • Q2: Nation-State Threat Actor & Cybersecurity Governance',
+        maxPts: 3,
+        concepts: [
+          { label: 'Identifies Nation-State Threat Actor (government-funded espionage)', keywords: ['nation-state', 'nation state', 'government', 'espionage'] },
+          { label: 'Governance establishes clear security policies, roles, and accountability', keywords: ['polic', 'accountab', 'role', 'oversight', 'framework', 'standard'] },
+          { label: 'Aligns security investments and monitoring with critical business/grid operations', keywords: ['align', 'invest', 'budget', 'business', 'objective', 'priorit', 'protect'] }
+        ]
+      },
+      'sa-u22-q1': {
+        unit: 'Module 3 (Units 2.2–2.4)',
+        title: 'Module 3 • Q1: Horizon Robotics Physical Breach & Log Correlation',
+        maxPts: 3,
+        concepts: [
+          { label: 'Identifies physical device tampering / unauthorized hardware & unsecured door', keywords: ['tamper', 'usb', 'keylogger', 'hardware', 'fire door', 'tailgat', 'unauthorized', 'unsecured'] },
+          { label: 'Cross-referencing timestamped CCTV camera footage', keywords: ['cctv', 'camera', 'video', 'footage', 'timestamp'] },
+          { label: 'Correlating with motion sensor and/or door alarm logs', keywords: ['motion', 'sensor', 'alarm', 'alert', 'log'] }
+        ]
+      },
+      'sa-u31-q1': {
+        unit: 'Module 4 (Unit 3.1)',
+        title: 'Module 4 • Q1: Harborview Clinic Plaintext Ports (21 & 80) & Likelihood',
+        maxPts: 3,
+        concepts: [
+          { label: 'FTP (21) and HTTP (80) transmit credentials/data in unencrypted plaintext', keywords: ['plaintext', 'unencrypt', 'clear', 'readable', 'password', 'credential', 'ftp', 'http'] },
+          { label: 'Exposes traffic to packet sniffing from guest Wi-Fi', keywords: ['sniff', 'intercept', 'capture', 'guest', 'wi-fi', 'wifi'] },
+          { label: 'Open unpatched services reachable on the network sharply increase attack likelihood', keywords: ['likelihood', 'unpatch', 'open port', 'reachab', 'target', 'entry'] }
+        ]
+      },
+      'sa-u31-q2': {
+        unit: 'Module 4 (Unit 3.1)',
+        title: 'Module 4 • Q2: Identifying a DDoS Flood vs. Normal Traffic in Wireshark',
+        maxPts: 3,
+        concepts: [
+          { label: 'Massive spike of incomplete connection requests', keywords: ['incomplete', 'spike', 'flood', 'overwhelm', 'half-open', 'request'] },
+          { label: 'Originating from hundreds/many distributed source IP addresses', keywords: ['hundred', 'distribut', 'multiple', 'many ip', 'source ip', 'different ip'] },
+          { label: 'Exhausts server resources so legitimate students cannot connect (availability)', keywords: ['legitimate', 'availab', 'exhaust', 'resource', 'student', 'connect', 'access'] }
+        ]
+      }
+    };
+
+    // Default Application State
+    let state = {
+      activeModule: 1,
+      student: { name: '', period: '', date: new Date().toISOString().slice(0, 10) },
+      flaggedTokens: [],
+      u1Matches: { m1: '', m2: '', m3: '', m4: '', m5: '' },
+      u21Classes: { c1: '', c2: '', c3: '', c4: '', c5: '', c6: '' },
+      u21Triage: { t1: '', t2: '', t3: '' },
+      u21Order: ['af3', 'af1', 'af5', 'af2', 'af4'],
+      u22Sorted: { fc1: '', fc2: '', fc3: '', fc4: '', fc5: '', fc6: '' },
+      u22Zones: [],
+      u31Cli: { q1: '', q2: '', q3: '' },
+      shortAnswers: {
+        'sa-u1-q1': '',
+        'sa-u1-q2': '',
+        'sa-u21-q1': '',
+        'sa-u21-q2': '',
+        'sa-u22-q1': '',
+        'sa-u31-q1': '',
+        'sa-u31-q2': ''
+      },
+      coachHistory: [
+        {
+          role: 'coach',
+          text: 'Welcome to Stage 2: Applied Mastery & Exam Readiness Lab! I am your Socratic Study Coach. Ask me for a hint on any fresh scenario—such as the Northstar Logistics invoice email, Crestview Bank risk triage, Horizon Robotics floorplan, or Harborview Clinic terminal logs—and I will help guide your reasoning without giving away the answer.'
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const restoredPage = parseInt(parsed.activeModule, 10);
+          state = {
+            ...state,
+            ...parsed,
+            activeModule: [1, 2, 3, 4].includes(restoredPage) ? restoredPage : 1,
+            student: { ...state.student, ...(parsed.student || {}) },
+            u1Matches: { ...state.u1Matches, ...(parsed.u1Matches || {}) },
+            u21Classes: { ...state.u21Classes, ...(parsed.u21Classes || {}) },
+            u21Triage: { ...state.u21Triage, ...(parsed.u21Triage || {}) },
+            u22Sorted: { ...state.u22Sorted, ...(parsed.u22Sorted || {}) },
+            u31Cli: { ...state.u31Cli, ...(parsed.u31Cli || {}) },
+            shortAnswers: { ...state.shortAnswers, ...(parsed.shortAnswers || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const evalData = evaluateAll();
+        localStorage.setItem(REPORT_KEY, JSON.stringify({
+          generatedAt: new Date().toISOString(),
+          student: state.student,
+          summary: evalData
+        }));
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const badgeText = document.getElementById('autosave-text');
+        if (badgeText) badgeText.textContent = `Autosaved ${timeStr}`;
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function evaluateShortAnswer(id, text) {
+      const rubric = SA_RUBRICS[id];
+      const clean = (text || '').trim().toLowerCase();
+      if (!clean) {
+        return { score: 0, max: rubric.maxPts, matched: [], missing: rubric.concepts.map(c => c.label), attempted: false };
+      }
+      const matched = [];
+      const missing = [];
+      rubric.concepts.forEach(c => {
+        const hit = c.keywords.some(kw => clean.includes(kw));
+        if (hit) matched.push(c.label);
+        else missing.push(c.label);
+      });
+      let score = matched.length;
+      if (clean.length < 25 && score > 1) score = 1;
+      return { score, max: rubric.maxPts, matched, missing, attempted: true };
+    }
+
+    function evaluateAll() {
+      // Module 1 (Unit 1): 4 flags + 5 matches + 2 SA (3 pts each) = 15 pts
+      const validFlags = ['f_domain', 'f_urgency', 'f_greeting', 'f_link'];
+      const decoyFlags = ['f_to', 'f_footer'];
+      const correctFlagHits = state.flaggedTokens.filter(id => validFlags.includes(id)).length;
+      const decoyHits = state.flaggedTokens.filter(id => decoyFlags.includes(id)).length;
+      const u1FlagsPts = Math.max(0, correctFlagHits - decoyHits);
+
+      const u1MatchKey = {
+        m1: 'dict_attack',
+        m2: 'passphrase',
+        m3: 'vpn_tunnel',
+        m4: 'voice_clone',
+        m5: 'secops_ml'
+      };
+      let u1MatchPts = 0;
+      let u1MatchAnswered = 0;
+      Object.keys(u1MatchKey).forEach(k => {
+        if (state.u1Matches[k]) u1MatchAnswered++;
+        if (state.u1Matches[k] === u1MatchKey[k]) u1MatchPts++;
+      });
+
+      const saU1Q1 = evaluateShortAnswer('sa-u1-q1', state.shortAnswers['sa-u1-q1']);
+      const saU1Q2 = evaluateShortAnswer('sa-u1-q2', state.shortAnswers['sa-u1-q2']);
+      const unit1Score = u1FlagsPts + u1MatchPts + saU1Q1.score + saU1Q2.score;
+
+      // Module 2 (Unit 2.1): 6 classes (0.5 pt each = 3) + 3 triage (3) + 5 order (3) + 2 SA (6) = 15 pts
+      const u21ClassKey = { c1: 'T', c2: 'M', c3: 'P', c4: 'M', c5: 'T', c6: 'P' };
+      let u21ClassCorrect = 0;
+      let u21ClassAnswered = 0;
+      Object.keys(u21ClassKey).forEach(k => {
+        if (state.u21Classes[k]) u21ClassAnswered++;
+        if (state.u21Classes[k] === u21ClassKey[k]) u21ClassCorrect++;
+      });
+      const u21ClassPts = Math.round(u21ClassCorrect * 0.5 * 10) / 10;
+
+      const u21TriageKey = { t1: 'mitigation', t2: 'acceptance', t3: 'transference' };
+      let u21TriagePts = 0;
+      let u21TriageAnswered = 0;
+      Object.keys(u21TriageKey).forEach(k => {
+        if (state.u21Triage[k]) u21TriageAnswered++;
+        if (state.u21Triage[k] === u21TriageKey[k]) u21TriagePts++;
+      });
+
+      const correctOrderIds = ['af1', 'af2', 'af3', 'af4', 'af5'];
+      let orderAligned = 0;
+      state.u21Order.forEach((id, idx) => {
+        if (id === correctOrderIds[idx]) orderAligned++;
+      });
+      const u21OrderPts = Math.round((orderAligned / 5) * 3 * 10) / 10;
+
+      const saU21Q1 = evaluateShortAnswer('sa-u21-q1', state.shortAnswers['sa-u21-q1']);
+      const saU21Q2 = evaluateShortAnswer('sa-u21-q2', state.shortAnswers['sa-u21-q2']);
+      const unit21Score = Math.round((u21ClassPts + u21TriagePts + u21OrderPts + saU21Q1.score + saU21Q2.score) * 10) / 10;
+
+      // Module 3 (Units 2.2-2.4): 6 sort cards (0.5 pt each = 3) + 2 blueprint zones (1.5 pts each = 3) + 1 SA (3) = 9 pts
+      let u22SortCorrect = 0;
+      let u22SortAnswered = 0;
+      PHYSICAL_CARDS.forEach(card => {
+        if (state.u22Sorted[card.id]) u22SortAnswered++;
+        if (state.u22Sorted[card.id] === card.answer) u22SortCorrect++;
+      });
+      const u22SortPts = Math.round(u22SortCorrect * 0.5 * 10) / 10;
+
+      const optimalZones = ['z_fire_exit', 'z_server_corridor'];
+      const decoyZones = ['z_breakroom', 'z_closet'];
+      const bpOptimalHits = state.u22Zones.filter(z => optimalZones.includes(z)).length;
+      const bpDecoyHits = state.u22Zones.filter(z => decoyZones.includes(z)).length;
+      const u22BpPts = Math.max(0, Math.round((bpOptimalHits - bpDecoyHits * 0.5) * 1.5 * 10) / 10);
+
+      const saU22Q1 = evaluateShortAnswer('sa-u22-q1', state.shortAnswers['sa-u22-q1']);
+      const unit22Score = Math.round((u22SortPts + u22BpPts + saU22Q1.score) * 10) / 10;
+
+      // Module 4 (Unit 3.1): 3 CLI diagnostics (3) + 2 SA (6) = 9 pts
+      const cli1 = (state.u31Cli.q1 || '').trim().toLowerCase();
+      const cli2 = (state.u31Cli.q2 || '').trim().toLowerCase();
+      const cli3 = (state.u31Cli.q3 || '').trim().toLowerCase();
+      let u31CliPts = 0;
+      let u31CliAnswered = 0;
+      if (cli1) u31CliAnswered++;
+      if (cli2) u31CliAnswered++;
+      if (cli3) u31CliAnswered++;
+      if (cli1.includes('ftp')) u31CliPts++;
+      if (cli2.includes('port scan') || cli2.includes('recon')) u31CliPts++;
+      if (cli3.includes('on-path') || cli3.includes('on path') || cli3.includes('man-in-the-middle') || cli3.includes('mitm') || cli3.includes('spoof')) u31CliPts++;
+
+      const saU31Q1 = evaluateShortAnswer('sa-u31-q1', state.shortAnswers['sa-u31-q1']);
+      const saU31Q2 = evaluateShortAnswer('sa-u31-q2', state.shortAnswers['sa-u31-q2']);
+      const unit31Score = u31CliPts + saU31Q1.score + saU31Q2.score;
+
+      const totalScore = Math.round((unit1Score + unit21Score + unit22Score + unit31Score) * 10) / 10;
+      const totalMax = 48;
+      const percent = Math.round((totalScore / totalMax) * 100);
+
+      let completedTasks = 0;
+      if (state.flaggedTokens.length > 0) completedTasks++;
+      if (u1MatchAnswered === 5) completedTasks++;
+      if (saU1Q1.attempted) completedTasks++;
+      if (saU1Q2.attempted) completedTasks++;
+      if (u21ClassAnswered === 6) completedTasks++;
+      if (u21TriageAnswered === 3) completedTasks++;
+      if (orderAligned > 0) completedTasks++;
+      if (saU21Q1.attempted) completedTasks++;
+      if (saU21Q2.attempted) completedTasks++;
+      if (u22SortAnswered === 6) completedTasks++;
+      if (state.u22Zones.length === 2) completedTasks++;
+      if (saU22Q1.attempted) completedTasks++;
+      if (u31CliAnswered === 3) completedTasks++;
+      if (saU31Q1.attempted) completedTasks++;
+      if (saU31Q2.attempted) completedTasks++;
+      if ((state.student.name || '').trim().length > 0) completedTasks++;
+
+      return {
+        totalScore,
+        totalMax,
+        percent,
+        completedTasks,
+        totalTasks: 16,
+        units: {
+          unit1: { score: unit1Score, max: 15, u1FlagsPts, correctFlagHits, decoyHits, u1MatchPts, u1MatchAnswered },
+          unit21: { score: unit21Score, max: 15, u21ClassPts, u21ClassCorrect, u21ClassAnswered, u21TriagePts, u21TriageAnswered, u21OrderPts, orderAligned },
+          unit22: { score: unit22Score, max: 9, u22SortPts, u22SortCorrect, u22SortAnswered, u22BpPts, bpOptimalHits, bpDecoyHits },
+          unit31: { score: unit31Score, max: 9, u31CliPts, u31CliAnswered }
+        },
+        shortAnswers: {
+          'sa-u1-q1': saU1Q1,
+          'sa-u1-q2': saU1Q2,
+          'sa-u21-q1': saU21Q1,
+          'sa-u21-q2': saU21Q2,
+          'sa-u22-q1': saU22Q1,
+          'sa-u31-q1': saU31Q1,
+          'sa-u31-q2': saU31Q2
+        }
+      };
+    }
+
+    function renderLifecycleList() {
+      const container = document.getElementById('lifecycle-list');
+      if (!container) return;
+      container.innerHTML = '';
+      state.u21Order.forEach((stageId, index) => {
+        const stage = LIFECYCLE_STAGES.find(s => s.id === stageId);
+        if (!stage) return;
+        const isAligned = stage.order === index + 1;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-lg border ${isAligned ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200'}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+            <span class="w-6 h-6 rounded-md ${isAligned ? 'bg-emerald-600 text-white' : 'bg-navy-800 text-white'} font-bold text-xs flex items-center justify-center shrink-0">${index + 1}</span>
+            <span class="text-slate-800 font-medium">${stage.label}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-move-idx="${index}" data-dir="-1" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold disabled:opacity-40" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" data-move-idx="${index}" data-dir="1" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold disabled:opacity-40" ${index === state.u21Order.length - 1 ? 'disabled' : ''}>↓</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('button[data-move-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.moveIdx, 10);
+          const dir = parseInt(btn.dataset.dir, 10);
+          const target = idx + dir;
+          if (target < 0 || target >= state.u21Order.length) return;
+          const copy = [...state.u21Order];
+          [copy[idx], copy[target]] = [copy[target], copy[idx]];
+          state.u21Order = copy;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderPhysicalSorter() {
+      const grid = document.getElementById('physical-sorter-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      PHYSICAL_CARDS.forEach(card => {
+        const chosen = state.u22Sorted[card.id] || '';
+        const isCorrect = chosen === card.answer;
+        const box = document.createElement('div');
+        box.className = `p-3 rounded-xl border flex flex-col justify-between gap-2.5 ${
+          !chosen ? 'bg-slate-50 border-slate-200' : isCorrect ? 'bg-emerald-50/70 border-emerald-400' : 'bg-rose-50/70 border-rose-300'
+        }`;
+        box.innerHTML = `
+          <div class="text-xs sm:text-sm font-medium text-slate-800">${card.text}</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-card-id="${card.id}" data-choice="Preventive" class="py-1.5 px-2 rounded-lg text-xs font-bold border transition ${
+              chosen === 'Preventive' ? 'bg-navy-800 text-white border-navy-800' : 'bg-white text-slate-700 border-slate-300 hover:border-teal-600'
+            }">Preventive</button>
+            <button type="button" data-card-id="${card.id}" data-choice="Detective" class="py-1.5 px-2 rounded-lg text-xs font-bold border transition ${
+              chosen === 'Detective' ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-300 hover:border-teal-600'
+            }">Detective</button>
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+
+      grid.querySelectorAll('button[data-card-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.u22Sorted[btn.dataset.cardId] = btn.dataset.choice;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderCoachMessages() {
+      const box = document.getElementById('coach-messages');
+      if (!box) return;
+      box.innerHTML = '';
+      state.coachHistory.forEach(msg => {
+        const wrap = document.createElement('div');
+        wrap.className = msg.role === 'user' ? 'flex justify-end' : 'flex justify-start';
+        const bubble = document.createElement('div');
+        bubble.className = msg.role === 'user'
+          ? 'max-w-[85%] bg-navy-800 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm'
+          : 'max-w-[88%] bg-white text-slate-800 border border-slate-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-bl-sm shadow-sm leading-relaxed';
+        bubble.textContent = msg.text;
+        wrap.appendChild(bubble);
+        box.appendChild(wrap);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAll() {
+      const evalData = evaluateAll();
+
+      // Top Bar
+      document.getElementById('live-score-display').textContent = `${evalData.totalScore} / ${evalData.totalMax} pts`;
+      document.getElementById('live-percent-display').textContent = `(${evalData.percent}%)`;
+      document.getElementById('live-tasks-display').textContent = `${evalData.completedTasks} / ${evalData.totalTasks}`;
+      document.getElementById('live-progress-bar').style.width = `${Math.round((evalData.completedTasks / evalData.totalTasks) * 100)}%`;
+
+      // Module Badges (Header + Top Nav + Stepper Cards)
+      document.getElementById('unit1-badge').textContent = `${evalData.units.unit1.score} / ${evalData.units.unit1.max} pts`;
+      document.getElementById('unit21-badge').textContent = `${evalData.units.unit21.score} / ${evalData.units.unit21.max} pts`;
+      document.getElementById('unit22-badge').textContent = `${evalData.units.unit22.score} / ${evalData.units.unit22.max} pts`;
+      document.getElementById('unit31-badge').textContent = `${evalData.units.unit31.score} / ${evalData.units.unit31.max} pts`;
+
+      document.getElementById('nav-badge-1').textContent = `${evalData.units.unit1.score}/${evalData.units.unit1.max}`;
+      document.getElementById('nav-badge-2').textContent = `${evalData.units.unit21.score}/${evalData.units.unit21.max}`;
+      document.getElementById('nav-badge-3').textContent = `${evalData.units.unit22.score}/${evalData.units.unit22.max}`;
+      document.getElementById('nav-badge-4').textContent = `${evalData.units.unit31.score}/${evalData.units.unit31.max}`;
+
+      document.getElementById('stepper-badge-1').textContent = `${evalData.units.unit1.score} / ${evalData.units.unit1.max} pts`;
+      document.getElementById('stepper-badge-2').textContent = `${evalData.units.unit21.score} / ${evalData.units.unit21.max} pts`;
+      document.getElementById('stepper-badge-3').textContent = `${evalData.units.unit22.score} / ${evalData.units.unit22.max} pts`;
+      document.getElementById('stepper-badge-4').textContent = `${evalData.units.unit31.score} / ${evalData.units.unit31.max} pts`;
+
+      renderActiveModulePage(false);
+
+      // Student Info
+      document.getElementById('student-name').value = state.student.name || '';
+      document.getElementById('student-period').value = state.student.period || '';
+      document.getElementById('student-date').value = state.student.date || '';
+
+      // Task 1A Flags
+      document.querySelectorAll('.red-flag-token').forEach(el => {
+        const id = el.dataset.flagId;
+        if (state.flaggedTokens.includes(id)) el.classList.add('flagged');
+        else el.classList.remove('flagged');
+      });
+      document.getElementById('u1-flags-score').textContent = `${evalData.units.unit1.u1FlagsPts} / 4 pts (${evalData.units.unit1.correctFlagHits}/4 flags)`;
+      const flagFb = document.getElementById('u1-flags-feedback');
+      if (state.flaggedTokens.length === 0) {
+        flagFb.textContent = 'Click any underlined segment in the email to inspect and flag it.';
+        flagFb.className = 'text-xs font-medium text-slate-600';
+      } else if (evalData.units.unit1.decoyHits > 0) {
+        flagFb.textContent = 'Check carefully: one of your flagged items is a normal header or reference line, not a social engineering red flag.';
+        flagFb.className = 'text-xs font-semibold text-amber-700';
+      } else if (evalData.units.unit1.correctFlagHits === 4) {
+        flagFb.textContent = 'Excellent forensics! You identified all 4 red flags: look-alike domain (serv1ces), urgent deadline, generic greeting, and credential-harvesting link.';
+        flagFb.className = 'text-xs font-semibold text-emerald-700';
+      } else {
+        flagFb.textContent = `${evalData.units.unit1.correctFlagHits} of 4 phishing indicators flagged so far. Keep inspecting!`;
+        flagFb.className = 'text-xs font-semibold text-teal-700';
+      }
+
+      // Task 1B Matches
+      document.querySelectorAll('.u1-match-select').forEach(sel => {
+        sel.value = state.u1Matches[sel.dataset.matchId] || '';
+      });
+      document.getElementById('u1-match-score').textContent = `${evalData.units.unit1.u1MatchPts} / 5 matched`;
+      document.getElementById('u1-match-feedback').textContent = evalData.units.unit1.u1MatchAnswered === 5
+        ? (evalData.units.unit1.u1MatchPts === 5 ? 'All 5 scenarios accurately matched!' : `${evalData.units.unit1.u1MatchPts}/5 correct. Review any mismatched concepts.`)
+        : 'Select a match for all five scenarios above.';
+
+      // Task 2.1A Classifications
+      document.querySelectorAll('.u21-class-select').forEach(sel => {
+        sel.value = state.u21Classes[sel.dataset.classId] || '';
+      });
+      document.getElementById('u21-class-score').textContent = `${evalData.units.unit21.u21ClassCorrect} / 6 classified (${evalData.units.unit21.u21ClassPts} pts)`;
+      document.getElementById('u21-class-feedback').textContent = evalData.units.unit21.u21ClassAnswered === 6
+        ? (evalData.units.unit21.u21ClassCorrect === 6 ? 'All 6 Helix Biotech controls accurately classified!' : `${evalData.units.unit21.u21ClassCorrect}/6 correct. Check whether each control is software/hardware (T), policy/people (M), or tangible barrier (P).`)
+        : 'Classify all six controls above to verify your results.';
+
+      // Task 2.1B Triage
+      document.querySelectorAll('.u21-triage-select').forEach(sel => {
+        sel.value = state.u21Triage[sel.dataset.triageId] || '';
+      });
+      document.getElementById('u21-triage-score').textContent = `${evalData.units.unit21.u21TriagePts} / 3 triaged`;
+      document.getElementById('u21-triage-feedback').textContent = evalData.units.unit21.u21TriageAnswered === 3
+        ? (evalData.units.unit21.u21TriagePts === 3 ? 'All 3 Crestview Bank risks triaged accurately!' : `${evalData.units.unit21.u21TriagePts}/3 correct. Re-check how each strategy handles high likelihood vs. low severity vs. third-party financial liability.`)
+        : 'Select a risk management strategy for all three bank cases.';
+
+      // Task 2.1C Lifecycle Ordering
+      renderLifecycleList();
+      document.getElementById('u21-order-score').textContent = `${evalData.units.unit21.orderAligned} / 5 stages aligned (${evalData.units.unit21.u21OrderPts} pts)`;
+      document.getElementById('u21-order-feedback').textContent = evalData.units.unit21.orderAligned === 5
+        ? 'All 5 AeroForge intrusion stages are in exact chronological order!'
+        : `${evalData.units.unit21.orderAligned} of 5 stages currently in their target slot.`;
+
+      // Task 3A Physical Sorter
+      renderPhysicalSorter();
+      document.getElementById('u22-sort-score').textContent = `${evalData.units.unit22.u22SortCorrect} / 6 sorted (${evalData.units.unit22.u22SortPts} pts)`;
+      document.getElementById('u22-sort-feedback').textContent = evalData.units.unit22.u22SortAnswered === 6
+        ? (evalData.units.unit22.u22SortCorrect === 6 ? 'All 6 Foundry Semiconductor controls sorted accurately!' : `${evalData.units.unit22.u22SortCorrect}/6 correct. Remember: Preventive blocks entry; Detective records/alerts.`)
+        : 'Click Preventive or Detective on each card.';
+
+      // Task 3B Blueprint Nodes
+      document.querySelectorAll('.bp-node').forEach(node => {
+        const z = node.dataset.zone;
+        const circle = node.querySelector('circle');
+        const txt = node.querySelector('text');
+        if (state.u22Zones.includes(z)) {
+          circle.setAttribute('fill', '#21667E');
+          circle.setAttribute('stroke', '#102845');
+          circle.setAttribute('stroke-width', '3');
+          txt.setAttribute('fill', '#FFFFFF');
+        } else {
+          circle.setAttribute('fill', '#FFFFFF');
+          circle.setAttribute('stroke', '#17375E');
+          circle.setAttribute('stroke-width', '2');
+          txt.setAttribute('fill', '#17375E');
+        }
+      });
+      document.getElementById('u22-bp-score').textContent = `${evalData.units.unit22.bpOptimalHits} / 2 optimal zones (${evalData.units.unit22.u22BpPts} pts)`;
+      const bpFb = document.getElementById('u22-bp-feedback');
+      if (state.u22Zones.length === 0) {
+        bpFb.textContent = 'Click two zone circles (Z1–Z4) on the floorplan above.';
+        bpFb.className = 'text-xs font-medium text-slate-600';
+      } else if (evalData.units.unit22.bpOptimalHits === 2 && evalData.units.unit22.bpDecoyHits === 0) {
+        bpFb.textContent = 'Spot on! Z2 (Side Fire Exit & Conference Hall) and Z3 (Server Lab Corridor Choke Point) cover the exact breach path and highest-value R&D assets.';
+        bpFb.className = 'text-xs font-semibold text-emerald-700';
+      } else {
+        bpFb.textContent = `Selected ${state.u22Zones.length}/2 zones. Prioritize choke points leading to high-value server/R&D assets and exterior emergency exits rather than breakrooms or supply closets.`;
+        bpFb.className = 'text-xs font-semibold text-amber-700';
+      }
+
+      // Task 4A CLI Diagnostics
+      document.getElementById('cli-q1').value = state.u31Cli.q1 || '';
+      document.getElementById('cli-q2').value = state.u31Cli.q2 || '';
+      document.getElementById('cli-q3').value = state.u31Cli.q3 || '';
+      document.getElementById('u31-cli-score').textContent = `${evalData.units.unit31.u31CliPts} / 3 verified`;
+      document.getElementById('u31-cli-feedback').textContent = evalData.units.unit31.u31CliAnswered === 3
+        ? (evalData.units.unit31.u31CliPts === 3 ? 'All 3 Harborview Clinic diagnostics verified!' : `${evalData.units.unit31.u31CliPts}/3 verified. Re-examine port 21, sequential port probes, and forged gateway replies.`)
+        : 'Complete all three diagnostic fields based on the terminal and Wireshark outputs above.';
+
+      // Short Answers
+      Object.keys(SA_RUBRICS).forEach(saId => {
+        const ta = document.getElementById(saId);
+        if (ta && ta.value !== state.shortAnswers[saId]) ta.value = state.shortAnswers[saId] || '';
+        const res = evalData.shortAnswers[saId];
+        const badge = document.getElementById(`score-${saId}`);
+        const fb = document.getElementById(`fb-${saId}`);
+        if (badge) badge.textContent = `${res.score} / ${res.max} pts`;
+        if (fb) {
+          if (!res.attempted) {
+            fb.classList.add('hidden');
+          } else {
+            fb.classList.remove('hidden');
+            if (res.score === res.max) {
+              fb.innerHTML = `<span class="font-bold text-emerald-700">Full Rubric Credit (${res.score}/${res.max}):</span> Strong applied reasoning covering ${res.matched.join('; ')}.`;
+            } else {
+              fb.innerHTML = `<span class="font-bold text-amber-700">Current Score (${res.score}/${res.max}):</span> ${
+                res.matched.length ? `Covered: ${res.matched.join('; ')}. ` : ''
+              }To strengthen your answer, address: <em>${res.missing.join('; ')}</em>.`;
+            }
+          }
+        }
+      });
+    }
+
+    function renderActiveModulePage(shouldScroll) {
+      const activePage = [1, 2, 3, 4].includes(state.activeModule) ? state.activeModule : 1;
+      document.querySelectorAll('.module-page').forEach(section => {
+        const pageNum = parseInt(section.dataset.modulePage, 10);
+        section.style.display = pageNum === activePage ? 'block' : 'none';
+      });
+
+      document.querySelectorAll('.nav-page-btn').forEach(btn => {
+        const target = parseInt(btn.dataset.pageTarget, 10);
+        if (target === activePage) {
+          btn.classList.remove('bg-navy-900/70', 'text-ice-100');
+          btn.classList.add('bg-teal-600', 'text-white', 'ring-2', 'ring-amber-300');
+        } else {
+          btn.classList.remove('bg-teal-600', 'text-white', 'ring-2', 'ring-amber-300');
+          btn.classList.add('bg-navy-900/70', 'text-ice-100');
+        }
+      });
+
+      document.querySelectorAll('.stepper-card').forEach(card => {
+        const target = parseInt(card.dataset.pageTarget, 10);
+        if (target === activePage) {
+          card.classList.remove('border-slate-200', 'bg-slate-50/70', 'hover:border-teal-400');
+          card.classList.add('border-teal-600', 'bg-ice-50', 'shadow-sm');
+        } else {
+          card.classList.remove('border-teal-600', 'bg-ice-50', 'shadow-sm');
+          card.classList.add('border-slate-200', 'bg-slate-50/70', 'hover:border-teal-400');
+        }
+      });
+
+      const indicator = document.getElementById('active-page-indicator');
+      if (indicator) indicator.textContent = `Viewing Page ${activePage} of 4`;
+
+      if (shouldScroll) {
+        const activeSection = document.getElementById(`module-page-${activePage}`);
+        if (activeSection) {
+          activeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+
+    function setActiveModulePage(pageNum) {
+      const next = parseInt(pageNum, 10);
+      if (![1, 2, 3, 4].includes(next)) return;
+      state.activeModule = next;
+      saveState();
+      renderActiveModulePage(true);
+    }
+
+    function bindEvents() {
+      // Module Page Stepper & Previous/Next Navigation
+      document.querySelectorAll('[data-page-target]').forEach(el => {
+        el.addEventListener('click', () => {
+          setActiveModulePage(el.dataset.pageTarget);
+        });
+      });
+
+      // Student Info
+      ['name', 'period', 'date'].forEach(field => {
+        const el = document.getElementById(`student-${field}`);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          state.student[field] = el.value;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Task 1A Phishing Tokens
+      document.querySelectorAll('.red-flag-token').forEach(token => {
+        token.addEventListener('click', () => {
+          const id = token.dataset.flagId;
+          if (state.flaggedTokens.includes(id)) {
+            state.flaggedTokens = state.flaggedTokens.filter(x => x !== id);
+          } else {
+            state.flaggedTokens.push(id);
+          }
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Task 1B Matching
+      document.querySelectorAll('.u1-match-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.u1Matches[sel.dataset.matchId] = sel.value;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Task 2.1A Classifications
+      document.querySelectorAll('.u21-class-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.u21Classes[sel.dataset.classId] = sel.value;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Task 2.1B Triage
+      document.querySelectorAll('.u21-triage-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.u21Triage[sel.dataset.triageId] = sel.value;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Task 3B Floorplan Nodes (Max 2 active selections)
+      document.querySelectorAll('.bp-node').forEach(node => {
+        node.addEventListener('click', () => {
+          const z = node.dataset.zone;
+          if (state.u22Zones.includes(z)) {
+            state.u22Zones = state.u22Zones.filter(item => item !== z);
+          } else {
+            if (state.u22Zones.length >= 2) {
+              state.u22Zones.shift();
+            }
+            state.u22Zones.push(z);
+          }
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Task 4A CLI Inputs
+      ['q1', 'q2', 'q3'].forEach(q => {
+        const el = document.getElementById(`cli-${q}`);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          state.u31Cli[q] = el.value;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Short Answers
+      document.querySelectorAll('.sa-input').forEach(ta => {
+        ta.addEventListener('input', () => {
+          state.shortAnswers[ta.id] = ta.value;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // PDF Export
+      document.getElementById('btn-download-pdf').addEventListener('click', generatePDFReport);
+      document.getElementById('btn-download-pdf-bottom').addEventListener('click', generatePDFReport);
+      document.getElementById('btn-finish-download-pdf').addEventListener('click', generatePDFReport);
+
+      // AI Study Coach Drawer
+      const drawer = document.getElementById('ai-coach-drawer');
+      document.getElementById('btn-toggle-coach').addEventListener('click', () => {
+        drawer.classList.toggle('translate-x-full');
+      });
+      document.getElementById('btn-close-coach').addEventListener('click', () => {
+        drawer.classList.add('translate-x-full');
+      });
+
+      document.querySelectorAll('.coach-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          sendCoachMessage(chip.dataset.prompt);
+        });
+      });
+
+      document.getElementById('coach-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('coach-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        sendCoachMessage(text);
+      });
+
+      // Reset Modal
+      const modal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-modal').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(REPORT_KEY);
+        location.reload();
+      });
+    }
+
+    function generatePDFReport() {
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF library still loading—please try again in a moment.');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+        const evalData = evaluateAll();
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const margin = 42;
+        const maxLineWidth = pageWidth - margin * 2;
+        let y = 44;
+
+        const checkPage = (needed = 40) => {
+          if (y + needed > doc.internal.pageSize.getHeight() - 44) {
+            doc.addPage();
+            y = 44;
+          }
+        };
+
+        // Header Banner
+        doc.setFillColor(23, 55, 94);
+        doc.rect(margin, y, maxLineWidth, 56, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text('AP Cybersecurity • Stage 2 Applied Mastery Lab Report', margin + 14, y + 23);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(214, 231, 236);
+        doc.text(`Generated: ${new Date().toLocaleString()}   |   Overall Score: ${evalData.totalScore} / ${evalData.totalMax} pts (${evalData.percent}%)`, margin + 14, y + 41);
+        y += 70;
+
+        // Student Metadata Box
+        doc.setFillColor(235, 243, 245);
+        doc.setDrawColor(33, 102, 126);
+        doc.rect(margin, y, maxLineWidth, 34, 'FD');
+        doc.setTextColor(16, 40, 69);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        const sName = state.student.name.trim() || 'Not Provided';
+        const sPeriod = state.student.period.trim() || 'Not Provided';
+        const sDate = state.student.date || 'Not Provided';
+        doc.text(`Student: ${sName}     |     Period: ${sPeriod}     |     Date: ${sDate}`, margin + 12, y + 21);
+        y += 48;
+
+        // Unit Score Summary
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(23, 55, 94);
+        doc.text('Module Mastery Breakdown', margin, y);
+        y += 14;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 41, 59);
+        const summaryLines = [
+          `• Module 1 (Unit 1 — Phishing Forensics, Auth/Wi-Fi/AI Matching & Scenarios): ${evalData.units.unit1.score} / ${evalData.units.unit1.max} pts`,
+          `• Module 2 (Unit 2.1 — Control Classification, Risk Triage, Breach Timeline & Governance): ${evalData.units.unit21.score} / ${evalData.units.unit21.max} pts`,
+          `• Module 3 (Units 2.2–2.4 — Physical Control Sorter, Blueprint Choke Points & Investigation): ${evalData.units.unit22.score} / ${evalData.units.unit22.max} pts`,
+          `• Module 4 (Unit 3.1 — Socket Audit, Wireshark Diagnostics & Network Analysis): ${evalData.units.unit31.score} / ${evalData.units.unit31.max} pts`
+        ];
+        summaryLines.forEach(line => {
+          doc.text(line, margin + 6, y);
+          y += 14;
+        });
+        y += 8;
+
+        // Written Responses Section
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(23, 55, 94);
+        doc.text('Written Diagnostic & Scenario Responses', margin, y);
+        y += 16;
+
+        Object.keys(SA_RUBRICS).forEach(saId => {
+          const rubric = SA_RUBRICS[saId];
+          const res = evalData.shortAnswers[saId];
+          const ansText = (state.shortAnswers[saId] || '').trim() || '[No response entered]';
+          const wrappedAns = doc.splitTextToSize(ansText, maxLineWidth - 20);
+          const blockHeight = 28 + wrappedAns.length * 12;
+          checkPage(blockHeight + 10);
+
+          doc.setFillColor(248, 250, 252);
+          doc.setDrawColor(203, 213, 225);
+          doc.rect(margin, y, maxLineWidth, blockHeight, 'FD');
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(23, 55, 94);
+          doc.text(`${rubric.title}  [${res.score}/${res.max} pts]`, margin + 10, y + 15);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(30, 41, 59);
+          doc.text(wrappedAns, margin + 10, y + 29);
+
+          y += blockHeight + 10;
+        });
+
+        const safeFile = (state.student.name.trim() || 'Student').replace(/[^a-z0-9_-]/gi, '_');
+        doc.save(`AP_Cybersecurity_Stage2_Lab_${safeFile}.pdf`);
+        showToast('Stage 2 PDF Report downloaded!');
+      } catch (err) {
+        console.error('PDF export error:', err);
+        showToast('Unable to generate PDF report. Please check console.');
+      }
+    }
+
+    function generateLocalSocraticHint(userPrompt) {
+      const q = userPrompt.toLowerCase();
+      if (q.includes('phish') || q.includes('invoice') || q.includes('northstar') || q.includes('flag')) {
+        return 'Inspect the sender domain character-by-character ("serv1ces"), the tone of the greeting, the 2-hour threat, and the domain in the login URL. Which four segments use psychological pressure or deception to trick the clerk?';
+      }
+      if (q.includes('risk') || q.includes('triage') || q.includes('bank') || q.includes('crestview')) {
+        return 'Ask yourself two questions for each bank case: (1) Can we apply a technical fix to lower attack likelihood while keeping the portal online? (2) When the bank buys insurance or outsources processing, who absorbs the financial impact?';
+      }
+      if (q.includes('cli') || q.includes('ss ') || q.includes('wireshark') || q.includes('harborview') || q.includes('port')) {
+        return 'Look at the highlighted lines in `ss -tuln` and Wireshark: port 21 runs a legacy file-transfer protocol without encryption, one external IP probes multiple sequential ports, and forged gateway replies redirect LAN traffic. What is each technique called?';
+      }
+      if (q.includes('floorplan') || q.includes('choke') || q.includes('robotics') || q.includes('zone')) {
+        return 'Remember Topic 2.4: cameras belong at choke points and critical access paths—not breakrooms or mop closets. Which two zones sit directly on the intruder’s taped fire-door path and the corridor leading to the Server & R&D Lab?';
+      }
+      if (q.includes('journalist') || q.includes('wifi') || q.includes('wi-fi') || q.includes('vpn')) {
+        return 'Break the journalist’s setup into three separate layers: one protects data moving across the open cafe Wi-Fi, one resists offline hash cracking through length, and one stops an attacker who already stole the password. How does each layer work?';
+      }
+      if (state.activeModule === 1) {
+        return 'You are on Module 1 (Unit 1). Check how social engineering bypasses firewalls through human urgency, how passphrase length expands combinations, and how VPNs protect open Wi-Fi. Which task are you working on right now?';
+      }
+      if (state.activeModule === 2) {
+        return 'You are on Module 2 (Unit 2.1). Compare how Mitigation lowers likelihood, Transference shifts financial loss, and Governance aligns policies with critical infrastructure defense. Which task would you like a hint on?';
+      }
+      if (state.activeModule === 3) {
+        return 'You are on Module 3 (Units 2.2–2.4). Separate controls that physically block entry (Preventive) from logs/sensors that record and alert (Detective), and trace the intruder’s path on the floorplan. What clue stands out to you?';
+      }
+      return 'You are on Module 4 (Unit 3.1). Examine which open ports transmit credentials in unencrypted plaintext and how packet captures distinguish a flood of incomplete requests from normal user traffic. Which question are you tackling?';
+    }
+
+    async function sendCoachMessage(userText) {
+      state.coachHistory.push({ role: 'user', text: userText });
+      saveState();
+      renderCoachMessages();
+
+      const systemInstruction = `You are a Socratic AP Cybersecurity Study Coach guiding a high school student through "Stage 2: Applied Mastery & Exam Readiness Lab" (Units 1.1 – 3.1).
+The student is currently viewing Page ${state.activeModule} of 4 (${
+        state.activeModule === 1 ? 'Module 1: Unit 1 Introduction to Security — Northstar Logistics phishing forensics, auth/Wi-Fi/AI matching, journalist cafe & SecOps prompts'
+        : state.activeModule === 2 ? 'Module 2: Unit 2.1 Cyber Foundations — Helix Biotech controls, Crestview Bank risk triage, AeroForge breach timeline, governance prompts'
+        : state.activeModule === 3 ? 'Module 3: Units 2.2–2.4 Securing Physical Spaces — Foundry Semiconductor control sorter, Horizon Robotics floorplan choke points & physical forensics'
+        : 'Module 4: Unit 3.1 Network Vulnerabilities & Diagnostics — Harborview Clinic ss -tuln socket dump, Wireshark logs, plaintext FTP & DDoS prompts'
+      }). Prioritize guiding questions relevant to their active module page when their question is general.
+STRICT NON-NEGOTIABLE GUARDRAILS:
+1. NEVER provide direct answers to any interactive task, classification, risk triage, floorplan zone, CLI fill-in, or short-answer prompt.
+2. NEVER write sentences or paragraphs for the student to copy-paste into their response boxes.
+3. Use Socratic questioning: point the student to specific clues in the scenario, terminal output, or floorplan, and ask guiding questions so they discover the answer themselves.
+4. Strictly limit vocabulary to Units 1.1–3.1 (use nation-state threat actor, phone impersonation/pretexting, take advantage of/target; do NOT mention VLANs, WPA3/SAE, smishing/vishing, APT, or exploit). Keep replies concise (2–4 sentences).`;
+
+      let replyText = '';
+      if (apiKey) {
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: userText }] }]
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          }
+        } catch (err) {
+          console.warn('Gemini API fallback triggered:', err);
+        }
+      }
+
+      if (!replyText) {
+        replyText = generateLocalSocraticHint(userText);
+      }
+
+      state.coachHistory.push({ role: 'coach', text: replyText });
+      saveState();
+      renderCoachMessages();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      renderAll();
+      renderCoachMessages();
+    });
+  </script>
+</body>
+</html>
